@@ -1,4 +1,6 @@
-# MSBTE Marksheet Analyzer
+# MSBTE Marksheet Analyzer — PDF to Excel with Python
+
+A Flask web application for extracting MSBTE marksheet data from PDF files and exporting structured Excel reports using Pandas and PDFMiner. Use only records you are authorized to process.
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
 ![Flask](https://img.shields.io/badge/Flask-2.0%2B-green)
