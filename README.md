@@ -1,143 +1,243 @@
-# MSBTE Marksheet Analyzer — PDF to Excel with Python
+<div align="center">
 
-A Flask web application for extracting MSBTE marksheet data from PDF files and exporting structured Excel reports using Pandas and PDFMiner. Use only records you are authorized to process.
+# MSBTE Marksheet Analyzer
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
-![Flask](https://img.shields.io/badge/Flask-2.0%2B-green)
-![Pandas](https://img.shields.io/badge/Pandas-1.3%2B-orange)
-![PDFMiner](https://img.shields.io/badge/PDFMiner-20201018-lightgrey)
+**Convert MSBTE marksheet PDFs into structured Excel reports.**
 
-**MSBTE Marksheet Analyzer** is a powerful and user-friendly tool designed to automate the extraction and analysis of student marksheet data from PDF files provided by the Maharashtra State Board of Technical Education (MSBTE). This application is built using Python, Flask, and Pandas, making it easy to upload, process, and export marksheet data into a structured Excel format.
+A Python and Flask project for extracting student details from text-based MSBTE marksheets, processing multiple PDF files, and exporting the results as an Excel workbook.
 
-Whether you're an educational institution, a teacher, or a student, this tool simplifies the process of extracting key details such as student names, enrollment numbers, semester results, percentages, and more. It also provides insights into student performance by categorizing results into classes (e.g., FIRST CLASS, SECOND CLASS) and identifying pass/fail statuses.
+[![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.1.1-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Pandas](https://img.shields.io/badge/Pandas-2.3.1-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![PDFMiner](https://img.shields.io/badge/PDFMiner.six-PDF_Parsing-0A66C2?style=for-the-badge)](https://github.com/pdfminer/pdfminer.six)
 
----
+[![View Source](https://img.shields.io/badge/View_Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/krushnakaale/MSBTE-Marksheet-Analyzer)
+[![Report Issue](https://img.shields.io/badge/Report_Issue-Issues-D73A49?style=for-the-badge&logo=github&logoColor=white)](https://github.com/krushnakaale/MSBTE-Marksheet-Analyzer/issues)
 
-## Key Features
-
-- **PDF Text Extraction**: Extract text from MSBTE marksheet PDFs using **PDFMiner**.
-- **Data Parsing**: Automatically parse and organize key details such as:
-
-  - Student Name
-  - Enrollment Number
-  - Semester
-  - Percentage
-  - Total Marks
-  - Result Status (PASS/FAIL, Class, etc.)
-
-- **Excel Export**: Export parsed data into a structured Excel file for further analysis or record-keeping.
-- **Web Interface**: Simple and intuitive web interface for uploading PDFs and downloading results.
-- **Error Handling**: Gracefully handles invalid or unsupported files.
-- **Batch Processing**: Process multiple marksheets simultaneously.
+</div>
 
 ---
 
-## Why Use MSBTE Marksheet Analyzer?
+## Overview
 
-- **Save Time**: Automate the tedious task of manually extracting data from PDF marksheets.
-- **Accuracy**: Reduce human errors in data extraction and processing.
-- **Insights**: Quickly analyze student performance and generate reports.
-- **User-Friendly**: No technical expertise required — just upload, process, and download.
+**MSBTE Marksheet Analyzer** is a web-based PDF-to-Excel utility for Maharashtra State Board of Technical Education (MSBTE) marksheets. It uses PDFMiner to extract document text, Python regular expressions to identify student and examination information, and Pandas to produce an Excel workbook.
 
----
+The project is intended to reduce repetitive manual data entry when processing marksheets in a supported format. Parsing depends on the underlying PDF text and layout; **results should be checked against the original marksheets before official use**.
+
+### Highlights
+
+- **Multiple PDF uploads:** Select one or more marksheet PDFs in a single session.
+- **Structured extraction:** Parse candidate student details, enrollment and seat numbers, examination, semester, marks and credits.
+- **Result categorization:** Apply the percentage-based classification defined in the application's Python code.
+- **Excel output:** Create an `output.xlsx` report with one row per successfully processed PDF.
+- **Browser workflow:** Navigate from the landing page to upload and download screens.
+- **Local processing:** Run the Flask application on your computer.
 
 ## Screenshots
 
-### Home Page
+The following screenshots are included in this repository.
 
-![Home Page](/static/images/home.png)
+<table>
+  <tr>
+    <td align="center" width="33%"><strong>Home</strong></td>
+    <td align="center" width="33%"><strong>Upload</strong></td>
+    <td align="center" width="33%"><strong>Download</strong></td>
+  </tr>
+  <tr>
+    <td><img src="Static/Images/home.png" alt="MSBTE Marksheet Analyzer home page" width="300"></td>
+    <td><img src="Static/Images/upload.png" alt="PDF upload page" width="300"></td>
+    <td><img src="Static/Images/download.png" alt="Excel download page" width="300"></td>
+  </tr>
+</table>
 
-_The home page provides an overview of the tool and instructions for use._
+## How it works
 
-### Upload Page
+```text
+Select PDF marksheets
+        |
+        v
+Upload via Flask form
+        |
+        v
+Extract PDF text (PDFMiner)
+        |
+        v
+Parse student and result fields
+        |
+        v
+Build and sort data (Pandas)
+        |
+        v
+Generate output.xlsx
+        |
+        v
+Download Excel report
+```
 
-![Upload Page](/static/images/upload.png)
+### Extracted fields
 
-_Upload your MSBTE marksheet PDFs here._
+| Excel column | Description |
+| --- | --- |
+| Student Name | Name matched from the marksheet text |
+| Enrollment No | Student enrollment number |
+| Examination | Examination session |
+| Seat No | Examination seat number |
+| Semester | Semester identified in the PDF |
+| Percentage | Parsed percentage when available; cleared for a below-40 result |
+| Gain Marks | Marks value extracted from the PDF layout |
+| Total Marks | Total marks extracted from the PDF layout |
+| Total Credits | Credits value extracted from the PDF layout |
+| Student Year | First, Second or Third Year based on semester |
+| Result | Classification calculated by the project |
 
-### Download Page
+> **Extraction limitation:** The parser uses regular expressions and fixed line offsets. It is designed for particular text-based marksheet layouts, not every MSBTE PDF format. Missing matches may appear as `N/A`. Scanned-image PDFs may require OCR, which is not part of the active extraction path.
 
-![Download Page](/static/images/download.png)
+### Result classification in the current code
 
-_Download the parsed data in Excel format._
+| Parsed percentage | Label |
+| --- | --- |
+| Below 40% | `FAIL` |
+| 40% to below 45% | `PASS` |
+| 45% to below 60% | `SECOND CLASS` |
+| 60% to below 75% | `FIRST CLASS` |
+| 75% and above | `FIRST CLASS DIST` |
 
----
+These are **the application's implemented thresholds**, not a guarantee of current official MSBTE grading rules. Independently verify grades and eligibility against board records.
 
-## Installation
+## Getting started
 
 ### Prerequisites
 
-- Python 3.8 or higher
-- Pip (Python package manager)
+- Python 3 and pip installed
+- Git (optional, for cloning)
+- Text-based MSBTE marksheet PDFs that you are authorized to process
 
-### Steps
+The repository pins dependencies in `requirements.txt`. For the best compatibility, use a Python environment that supports those pinned package versions; Python 3.11 is a reasonable starting point.
 
-1. Clone the repository:
+### 1. Clone the project
 
-   ```bash
-   git clone https://github.com/krushnakaale/MSBTE-Marksheet-Analyzer.git
-   cd MSBTE-Marksheet-Analyzer
-   ```
+```bash
+git clone https://github.com/krushnakaale/MSBTE-Marksheet-Analyzer.git
+cd MSBTE-Marksheet-Analyzer
+```
 
-````
+### 2. Create and activate a virtual environment
 
+**Windows PowerShell**
 
-2. Install dependencies:
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+**Linux / macOS**
 
-3. Run the application:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-   ```bash
-   python app.py
-   ```
+### 3. Install dependencies
 
-4. Open your browser and navigate to:
+```bash
+python -m pip install -r requirements.txt
+```
 
-   ```plaintext
-   http://127.0.0.1:5000
-   ```
+### 4. Start the Flask application
 
----
+```bash
+python App/app.py
+```
+
+Open **http://127.0.0.1:5000** in your browser. Navigate to **Upload**, select PDF marksheets, and submit the form. The app displays a page with a link to download the generated `output.xlsx` file.
+
+> **Development note:** The current entry point starts Flask with debug mode enabled and binds to `0.0.0.0`. Run it only in a trusted local development environment. Do not expose this development server publicly.
 
 ## Usage
 
-1. **Upload PDFs**:
+1. Open the application's home page and select the upload workflow.
+2. Choose one or more supported PDF marksheets.
+3. Submit the files. The server extracts the available text and builds an Excel report.
+4. Select **Download Excel** to save the result.
+5. Review all extracted details against the original PDFs before using the workbook.
 
-   - Go to the home page and click "Upload PDFs".
-   - Select one or more MSBTE marksheet PDF files and upload them.
+**Output behavior:** Rows are sorted in descending order by the available `Percentage` and `Gain Marks` columns. The current implementation writes a fixed filename, `output.xlsx`, for each processed batch.
 
-2. **Process Data**:
+## Routes
 
-   - The application will extract and parse the data from the PDFs.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Landing page |
+| `GET` | `/upload` | PDF upload form |
+| `POST` | `/upload` | Accept PDF uploads and create Excel output |
+| `GET` | `/download/<filename>` | Send a generated file for download |
+| `GET` | `/test` | Developer-only sample-processing route; requires an existing `App/uploads/result.pdf` |
 
-3. **Download Excel**:
+The application uses HTML page responses for the upload and download workflow; it is **not a documented JSON upload API**.
 
-   - After processing, click the download link to get the Excel file containing the parsed data.
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Backend | Python, Flask |
+| PDF text extraction | PDFMiner.six |
+| Parsing | Python regular expressions |
+| Data processing and Excel | Pandas, openpyxl |
+| Interface | HTML, CSS, JavaScript |
+| Dependencies | `requirements.txt` |
+
+## Project layout
+
+```text
+MSBTE-Marksheet-Analyzer/
+├── App/
+│   ├── app.py
+│   └── templates/
+│       ├── home.html
+│       ├── upload.html
+│       └── download.html
+├── Static/
+│   └── Images/
+│       ├── home.png
+│       ├── upload.png
+│       └── download.png
+├── Uploads/
+├── tests/
+│   └── test_app.py
+├── requirements.txt
+├── vercel.json
+└── README.md
+```
+
+**Note:** The tracked `Uploads/` folder is separate from the runtime `App/uploads/` directory created by the current code. The existing `vercel.json` uses a lowercase `app/app.py` path while the tracked source directory is `App/`; deployment configuration may require adjustment on case-sensitive systems. Neither is changed by this documentation update.
+
+## Current limitations and responsible use
+
+- Only the **`.pdf` filename extension** is checked; the current implementation does not thoroughly validate PDF content.
+- Documents are processed with a text extractor. Image-only scans and different marksheet layouts may produce incomplete results or errors.
+- Percentage and mark extraction rely on positional assumptions, so accuracy must be verified manually.
+- Uploaded PDFs are deleted after successful processing, but extracted text and the generated workbook are written to the server's local runtime directory. The same output filename is reused.
+- The project does not currently implement user authentication or per-user isolation for downloads. **Do not upload private student data to an untrusted or publicly exposed instance.**
+- The repository contains example PDF files. Treat student records as sensitive and share only files you are authorized to distribute.
+- The `tests/test_app.py` file contains a separate demonstration Flask implementation and does not constitute an automated verification of the production `App/app.py` routes.
+
+## Developer
+
+**Krushna Kale**
+
+I build practical software projects focused on automation, useful developer tools, and turning manual workflows into reusable applications.
+
+<div align="center">
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/krushnakaale)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/krushnakaale)
+[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/krushnakaale/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-222222?style=for-the-badge&logo=vercel&logoColor=white)](https://krushnakaale.vercel.app/)
+
+</div>
 
 ---
 
-## API Endpoints
-
-| Endpoint           | Method | Description                             |
-| ------------------ | ------ | --------------------------------------- |
-| `/`                | GET    | Home page with upload instructions.     |
-| `/upload`          | POST   | Upload PDF files for processing.        |
-| `/download/<file>` | GET    | Download the generated Excel file.      |
-| `/test`            | GET    | Test route for processing a sample PDF. |
-
----
-
-## Technologies Used
-
-- **Python**: Core programming language.
-- **Flask**: Web framework for building the application.
-- **PDFMiner**: Library for extracting text from PDFs.
-- **Pandas**: Data manipulation and Excel file generation.
-- **HTML/CSS**: Frontend templates for the web interface.
-- **Bootstrap**: Styling for the web pages.
-
----
-````
+<div align="center">
+<sub>Developed by <a href="https://github.com/krushnakaale">Krushna Kale</a> · Educational and portfolio project</sub>
+</div>
