@@ -221,11 +221,19 @@ MSBTE-Marksheet-Analyzer/
 - The repository contains example PDF files. Treat student records as sensitive and share only files you are authorized to distribute.
 - The `tests/test_app.py` file contains a separate demonstration Flask implementation and does not constitute an automated verification of the production `App/app.py` routes.
 
-## Developer
+## About the Developer
 
-**Krushna Kale**
+**Krushna Kale — Software Developer & Technology Enthusiast**
 
-I build practical software projects focused on automation, useful developer tools, and turning manual workflows into reusable applications.
+I am passionate about building practical software solutions that simplify everyday workflows through programming, automation, and thoughtful application design.
+
+I developed MSBTE Marksheet Analyzer to explore PDF data extraction, structured data processing, and web application development while addressing the challenge of repetitive academic data entry.
+
+**Areas of interest:** Python development · Web applications · Automation · Data processing
+
+Explore my portfolio and GitHub repositories to discover more of my projects, technical interests, and ongoing learning.
+
+### Connect with me
 
 <div align="center">
 
